@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>神经网络入门 — 从零理解人工智能的核心</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== NAV ===== -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <span class="nav__logo">NeuralBlog</span>
+      <ul class="nav__links">
+        <li><a href="#intro">简介</a></li>
+        <li><a href="#how">工作原理</a></li>
+        <li><a href="#types">网络类型</a></li>
+        <li><a href="#apps">应用场景</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <header class="hero">
+    <div class="hero__content">
+      <p class="hero__tag">深度学习科普</p>
+      <h1 class="hero__title">神经网络<br><span class="hero__title--accent">是如何思考的？</span></h1>
+      <p class="hero__desc">从一个生物神经元出发，揭开深度学习背后那张庞大而精妙的数学网络。</p>
+      <div class="hero__meta">
+        <span>作者：AI 科普编辑部</span>
+        <span class="dot"></span>
+        <span>阅读约需 8 分钟</span>
+        <span class="dot"></span>
+        <span>2026 年 4 月</span>
+      </div>
+    </div>
+    <!-- CSS animated neural net diagram -->
+    <div class="hero__diagram" aria-hidden="true">
+      <svg class="nn-svg" viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+        <!-- connections layer 1->2 -->
+        <g class="nn-edges" opacity="0.35">
+          <line x1="60" y1="60"  x2="160" y2="40"/>
+          <line x1="60" y1="60"  x2="160" y2="100"/>
+          <line x1="60" y1="60"  x2="160" y2="160"/>
+          <line x1="60" y1="60"  x2="160" y2="220"/>
+          <line x1="60" y1="130" x2="160" y2="40"/>
+          <line x1="60" y1="130" x2="160" y2="100"/>
+          <line x1="60" y1="130" x2="160" y2="160"/>
+          <line x1="60" y1="130" x2="160" y2="220"/>
+          <line x1="60" y1="200" x2="160" y2="40"/>
+          <line x1="60" y1="200" x2="160" y2="100"/>
+          <line x1="60" y1="200" x2="160" y2="160"/>
+          <line x1="60" y1="200" x2="160" y2="220"/>
+          <!-- layer 2->3 -->
+          <line x1="160" y1="40"  x2="260" y2="90"/>
+          <line x1="160" y1="40"  x2="260" y2="170"/>
+          <line x1="160" y1="100" x2="260" y2="90"/>
+          <line x1="160" y1="100" x2="260" y2="170"/>
+          <line x1="160" y1="160" x2="260" y2="90"/>
+          <line x1="160" y1="160" x2="260" y2="170"/>
+          <line x1="160" y1="220" x2="260" y2="90"/>
+          <line x1="160" y1="220" x2="260" y2="170"/>
+        </g>
+        <!-- input layer -->
+        <g class="nn-nodes nn-nodes--input">
+          <circle cx="60" cy="60"  r="18"/>
+          <circle cx="60" cy="130" r="18"/>
+          <circle cx="60" cy="200" r="18"/>
+        </g>
+        <!-- hidden layer -->
+        <g class="nn-nodes nn-nodes--hidden">
+          <circle cx="160" cy="40"  r="18"/>
+          <circle cx="160" cy="100" r="18"/>
+          <circle cx="160" cy="160" r="18"/>
+          <circle cx="160" cy="220" r="18"/>
+        </g>
+        <!-- output layer -->
+        <g class="nn-nodes nn-nodes--output">
+          <circle cx="260" cy="90"  r="18"/>
+          <circle cx="260" cy="170" r="18"/>
+        </g>
+        <!-- labels -->
+        <text x="60"  y="248" class="nn-label" text-anchor="middle">输入层</text>
+        <text x="160" y="248" class="nn-label" text-anchor="middle">隐藏层</text>
+        <text x="260" y="248" class="nn-label" text-anchor="middle">输出层</text>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+
+    <!-- INTRO -->
+    <section class="section" id="intro">
+      <div class="section__inner">
+        <h2 class="section__title">什么是神经网络？</h2>
+        <p>神经网络（Neural Network）是一种受人脑工作方式启发的计算模型。人脑由约 860 亿个神经元组成，这些神经元彼此相连，通过电信号传递信息。人工神经网络正是对这一过程的数学抽象——用数字"神经元"和可学习的连接权重，来模拟大脑的信息处理机制。</p>
+        <p>与传统程序"告诉计算机该怎么做"不同，神经网络通过<strong>大量数据</strong>进行训练，让模型<strong>自己学会</strong>规律。这正是它能识别图片中的猫、理解你说的话、翻译外语的秘诀。</p>
+
+        <div class="callout">
+          <span class="callout__icon">&#9889;</span>
+          <div>
+            <strong>一句话定义：</strong>神经网络是由大量参数连接的数学函数，通过训练数据调整参数，使其能对新输入做出准确预测。
+          </div>
+        </div>
+
+        <h3>生物启发</h3>
+        <p>1943 年，神经科学家 Warren McCulloch 与数学家 Walter Pitts 提出了第一个神经元的数学模型。真正的人工神经元（感知机）由 Frank Rosenblatt 于 1958 年实现。如今，GPT、AlphaFold、Stable Diffusion 等震惊世界的 AI 系统，都建立在这个七十年前的基础概念之上。</p>
+
+        <div class="timeline">
+          <div class="timeline__item">
+            <span class="timeline__year">1943</span>
+            <p>McCulloch-Pitts 神经元数学模型提出</p>
+          </div>
+          <div class="timeline__item">
+            <span class="timeline__year">1958</span>
+            <p>感知机（Perceptron）问世</p>
+          </div>
+          <div class="timeline__item">
+            <span class="timeline__year">1986</span>
+            <p>反向传播算法普及，多层网络成为可能</p>
+          </div>
+          <div class="timeline__item">
+            <span class="timeline__year">2012</span>
+            <p>AlexNet 夺冠 ImageNet，深度学习时代开启</p>
+          </div>
+          <div class="timeline__item">
+            <span class="timeline__year">2017</span>
+            <p>Transformer 架构发表，大语言模型崛起</p>
+          </div>
+          <div class="timeline__item">
+            <span class="timeline__year">2022+</span>
+            <p>ChatGPT、GPT-4、Gemini 引爆 AI 浪潮</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section section--alt" id="how">
+      <div class="section__inner">
+        <h2 class="section__title">神经网络如何工作？</h2>
+
+        <h3>1. 神经元与层</h3>
+        <p>神经网络由<strong>层（Layer）</strong>组成，每层包含若干<strong>神经元（Neuron）</strong>。信息从左到右流动：</p>
+        <ul class="list">
+          <li><strong>输入层</strong>：接收原始数据，例如图片的每个像素值。</li>
+          <li><strong>隐藏层</strong>：中间层，负责提取特征、学习抽象表示，可以有一层或数百层。</li>
+          <li><strong>输出层</strong>：给出最终预测，如"这张图是猫还是狗"。</li>
+        </ul>
+
+        <h3>2. 权重与偏置</h3>
+        <p>每条神经元之间的连接都有一个<strong>权重（Weight）</strong>，代表这条连接的重要程度。神经元还有一个<strong>偏置（Bias）</strong>，用于调整激活阈值。权重和偏置就是网络中所有可学习的参数——GPT-4 的参数量约为 1.8 万亿个。</p>
+
+        <div class="formula-block">
+          <p class="formula-title">单个神经元的计算：</p>
+          <code>输出 = 激活函数( w₁x₁ + w₂x₂ + … + wₙxₙ + b )</code>
+        </div>
+
+        <h3>3. 激活函数</h3>
+        <p>如果没有激活函数，多层神经网络本质上只是一个线性函数，无法学习复杂规律。激活函数引入<strong>非线性</strong>，赋予网络强大的表达能力。</p>
+
+        <div class="cards">
+          <div class="card">
+            <h4 class="card__name">Sigmoid</h4>
+            <code class="card__formula">σ(x) = 1 / (1+e⁻ˣ)</code>
+            <p class="card__desc">将输出压缩到 (0,1)，适合二分类输出层，但存在梯度消失问题。</p>
+          </div>
+          <div class="card">
+            <h4 class="card__name">ReLU</h4>
+            <code class="card__formula">f(x) = max(0, x)</code>
+            <p class="card__desc">目前最常用的激活函数，计算简单，有效缓解梯度消失，加速训练。</p>
+          </div>
+          <div class="card">
+            <h4 class="card__name">Softmax</h4>
+            <code class="card__formula">p(i) = eˣⁱ / Σeˣʲ</code>
+            <p class="card__desc">将多个输出转换为概率分布，各类别概率之和为 1，多分类必备。</p>
+          </div>
+        </div>
+
+        <h3>4. 训练：反向传播与梯度下降</h3>
+        <p>训练是神经网络"学习"的过程，可分为三步循环：</p>
+        <ol class="list list--ordered">
+          <li><strong>前向传播（Forward Pass）</strong>：将输入数据依次通过各层，得到预测结果。</li>
+          <li><strong>计算损失（Loss）</strong>：用损失函数（如均方误差、交叉熵）衡量预测与真实答案的差距。</li>
+          <li><strong>反向传播（Backpropagation）</strong>：用链式法则计算损失对每个权重的梯度，再由<strong>梯度下降</strong>算法调整权重，使损失减小。</li>
+        </ol>
+
+        <div class="callout callout--info">
+          <span class="callout__icon">&#128161;</span>
+          <div>
+            <strong>梯度下降的直觉：</strong>想象你站在一座山上蒙着眼睛，目标是找到山谷的最低点。每次你感受脚下的坡度（梯度），向最陡的下坡方向迈一小步（学习率），最终抵达谷底（损失最小值）。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TYPES -->
+    <section class="section" id="types">
+      <div class="section__inner">
+        <h2 class="section__title">主要网络类型</h2>
+
+        <div class="type-grid">
+          <div class="type-card">
+            <div class="type-card__icon">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="4" width="18" height="18" rx="3" fill="currentColor" opacity="0.2"/>
+                <rect x="26" y="4" width="18" height="18" rx="3" fill="currentColor" opacity="0.5"/>
+                <rect x="4" y="26" width="18" height="18" rx="3" fill="currentColor" opacity="0.5"/>
+                <rect x="26" y="26" width="18" height="18" rx="3" fill="currentColor"/>
+              </svg>
+            </div>
+            <h3>卷积神经网络 CNN</h3>
+            <p>专为处理网格状数据（图像、视频）设计。通过<strong>卷积核</strong>扫描输入，提取边缘、纹理、形状等局部特征，大幅减少参数量。</p>
+            <p class="type-card__use">代表应用：图像分类、目标检测、人脸识别</p>
+          </div>
+
+          <div class="type-card">
+            <div class="type-card__icon">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="24" r="8" fill="currentColor" opacity="0.6"/>
+                <circle cx="36" cy="24" r="8" fill="currentColor"/>
+                <path d="M20 20 Q28 12 28 20" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+                <path d="M20 28 Q28 36 28 28" stroke="currentColor" stroke-width="2" fill="none"/>
+              </svg>
+            </div>
+            <h3>循环神经网络 RNN / LSTM</h3>
+            <p>专为序列数据设计，具有<strong>"记忆"</strong>能力。LSTM（长短期记忆）通过门控机制解决了原始 RNN 的梯度消失问题，能捕捉长距离依赖。</p>
+            <p class="type-card__use">代表应用：语音识别、时间序列预测、机器翻译（早期）</p>
+          </div>
+
+          <div class="type-card">
+            <div class="type-card__icon">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="8"  cy="24" r="5" fill="currentColor" opacity="0.4"/>
+                <circle cx="24" cy="10" r="5" fill="currentColor" opacity="0.7"/>
+                <circle cx="40" cy="24" r="5" fill="currentColor"/>
+                <circle cx="24" cy="38" r="5" fill="currentColor" opacity="0.7"/>
+                <line x1="8" y1="24" x2="24" y2="10" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="8" y1="24" x2="24" y2="38" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="24" y1="10" x2="40" y2="24" stroke="currentColor" stroke-width="1.5"/>
+                <line x1="24" y1="38" x2="40" y2="24" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <h3>Transformer</h3>
+            <p>2017 年 Google 提出，彻底改变了 NLP 领域。核心是<strong>自注意力机制（Self-Attention）</strong>，允许每个位置关注序列中所有其他位置，并行计算效率极高。</p>
+            <p class="type-card__use">代表应用：GPT、BERT、视觉 Transformer（ViT）、多模态大模型</p>
+          </div>
+
+          <div class="type-card">
+            <div class="type-card__icon">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="24" cy="24" rx="16" ry="8" fill="currentColor" opacity="0.2"/>
+                <path d="M8 24 Q16 8 24 8 Q32 8 40 24 Q32 40 24 40 Q16 40 8 24Z" stroke="currentColor" stroke-width="2" fill="none" opacity="0.6"/>
+                <circle cx="24" cy="24" r="5" fill="currentColor"/>
+              </svg>
+            </div>
+            <h3>生成对抗网络 GAN</h3>
+            <p>由<strong>生成器</strong>和<strong>判别器</strong>两个网络组成，相互博弈：生成器尝试生成以假乱真的数据，判别器尝试识别真假，最终生成器学会产生极为逼真的输出。</p>
+            <p class="type-card__use">代表应用：图像生成、风格迁移、视频换脸、数据增强</p>
+          </div>
+
+          <div class="type-card">
+            <div class="type-card__icon">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 4 L44 14 V34 L24 44 L4 34 V14 Z" stroke="currentColor" stroke-width="2" fill="currentColor" opacity="0.15"/>
+                <path d="M24 14 L34 19 V29 L24 34 L14 29 V19 Z" fill="currentColor" opacity="0.5"/>
+                <circle cx="24" cy="24" r="4" fill="currentColor"/>
+              </svg>
+            </div>
+            <h3>扩散模型 Diffusion Model</h3>
+            <p>通过学习<strong>逐步去噪</strong>的过程来生成数据。训练时向数据加噪，推理时从纯噪声出发，一步步还原出清晰图像，生成质量高、多样性强。</p>
+            <p class="type-card__use">代表应用：Stable Diffusion、DALL·E 3、Sora（视频生成）</p>
+          </div>
+
+          <div class="type-card">
+            <div class="type-card__icon">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 6 C32 6 42 14 42 24 C42 34 32 42 24 42" stroke="currentColor" stroke-width="2.5" fill="none" opacity="0.4"/>
+                <path d="M24 6 C16 6 6 14 6 24 C6 34 16 42 24 42" stroke="currentColor" stroke-width="2.5" fill="none"/>
+                <circle cx="24" cy="24" r="5" fill="currentColor"/>
+                <circle cx="38" cy="12" r="3" fill="currentColor" opacity="0.6"/>
+                <circle cx="10" cy="36" r="3" fill="currentColor" opacity="0.6"/>
+              </svg>
+            </div>
+            <h3>图神经网络 GNN</h3>
+            <p>专为<strong>图结构数据</strong>（节点+边）设计，通过消息传递机制让每个节点聚合邻居信息。能建模任意拓扑关系，远超 CNN/Transformer 的结构假设。</p>
+            <p class="type-card__use">代表应用：分子属性预测、社交网络分析、推荐系统</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APPLICATIONS -->
+    <section class="section section--alt" id="apps">
+      <div class="section__inner">
+        <h2 class="section__title">神经网络的应用场景</h2>
+        <p>如今，神经网络已渗透到几乎所有行业，以下是一些典型的落地方向：</p>
+
+        <div class="apps-grid">
+          <div class="app-item">
+            <span class="app-item__emoji">&#128247;</span>
+            <h4>计算机视觉</h4>
+            <p>医学影像诊断、无人驾驶感知、工业质检、卫星图像分析</p>
+          </div>
+          <div class="app-item">
+            <span class="app-item__emoji">&#128172;</span>
+            <h4>自然语言处理</h4>
+            <p>智能客服、机器翻译、文档摘要、代码生成、情感分析</p>
+          </div>
+          <div class="app-item">
+            <span class="app-item__emoji">&#127911;</span>
+            <h4>语音技术</h4>
+            <p>语音识别（Siri / Alexa）、语音合成、声纹识别、噪声消除</p>
+          </div>
+          <div class="app-item">
+            <span class="app-item__emoji">&#129516;</span>
+            <h4>生命科学</h4>
+            <p>AlphaFold 蛋白质结构预测、新药发现、基因组学分析</p>
+          </div>
+          <div class="app-item">
+            <span class="app-item__emoji">&#127918;</span>
+            <h4>强化学习与游戏</h4>
+            <p>AlphaGo、星际争霸 AI、机器人运动控制、策略优化</p>
+          </div>
+          <div class="app-item">
+            <span class="app-item__emoji">&#128200;</span>
+            <h4>金融与推荐</h4>
+            <p>量化交易、风险评估、个性化推荐、欺诈检测</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEY CONCEPTS SUMMARY -->
+    <section class="section">
+      <div class="section__inner">
+        <h2 class="section__title">核心概念速查</h2>
+        <table class="glossary">
+          <thead>
+            <tr>
+              <th>概念</th>
+              <th>一句话解释</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>参数（Parameter）</td><td>网络中所有可学习的权重和偏置的统称</td></tr>
+            <tr><td>损失函数（Loss Function）</td><td>衡量模型预测与真实标签差距的函数，训练目标是使其最小</td></tr>
+            <tr><td>梯度下降（Gradient Descent）</td><td>沿损失函数梯度反方向更新参数的优化算法</td></tr>
+            <tr><td>学习率（Learning Rate）</td><td>每次参数更新的步长，过大震荡、过小收敛慢</td></tr>
+            <tr><td>批量大小（Batch Size）</td><td>每次更新参数时使用的样本数量</td></tr>
+            <tr><td>过拟合（Overfitting）</td><td>模型记住训练数据，但对新数据泛化差，需 Dropout/正则化缓解</td></tr>
+            <tr><td>迁移学习（Transfer Learning）</td><td>用预训练模型在新任务上微调，大幅节省数据和算力</td></tr>
+            <tr><td>注意力机制（Attention）</td><td>让模型动态决定"关注"输入的哪些部分，是 Transformer 的核心</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <p class="footer__brand">NeuralBlog</p>
+      <p class="footer__copy">本文内容仅用于科普教育目的 &middot; 2026</p>
+      <p class="footer__links">
+        <a href="#intro">回到顶部</a>
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
